@@ -1,0 +1,37 @@
+# KeepTheScriptFlow — files that must never be committed.
+# (Public repo: this file ships with the repo so a clone never leaks
+# local paths, tokens, or runtime state.)
+
+# Local config — never commit the real one. It holds your laptop's
+# scan-folder paths. Copy config.example.json to config.json instead.
+config.json
+
+# Runtime state and logs (generated when the server/widget runs)
+logs/
+*.log
+widget-position.json
+widget-scripts-cache.json
+# Duplicate .txt copy of the widget (Drive-transfer leftover)
+widget_qt.txt
+
+# Python
+__pycache__/
+*.pyc
+.ruff_cache/
+
+# Test artifacts (generated when the tests run)
+test/logs/
+test/recents.json
+test/scripts.json
+test/scripts-embeddings.json
+test/widget-*.png
+test/__pycache__/
+
+# Kip-3d generation intermediates — only the 5 kip-3d-*.png faces ship.
+# The media-generation-* sources, .webp, and .json sidecars stay local.
+kip-3d/media-generation-*
+kip-3d/*.webp
+kip-3d/*.json
+
+# Personal deploy runbook (laptop-specific paths and bridge details)
+qt-redesign/LAPTOP-PLAN.md
