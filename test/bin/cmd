@@ -1,0 +1,31 @@
+#!/usr/bin/env python3
+"""VM-test shim: stands in for cmd.exe /c. Strips REM / :: / @echo lines
+(which sh cannot run) and runs the rest with sh. Test-only; never ships
+to the laptop."""
+import os
+import subprocess
+import sys
+import tempfile
+
+args = sys.argv[1:]
+try:
+    i = args.index("/c")
+    target = args[i + 1]
+except (ValueError, IndexError):
+    print("cmd shim: no /c argument", file=sys.stderr)
+    sys.exit(2)
+lines = []
+with open(target, encoding="utf-8", errors="replace") as f:
+    for line in f:
+        s = line.strip()
+        if s.upper() == "REM" or s.upper().startswith("REM "):
+            continue
+        if s.startswith("::") or s.upper().startswith("@ECHO"):
+            continue
+        lines.append(line)
+with tempfile.NamedTemporaryFile("w", suffix=".sh", delete=False) as tmp:
+    tmp.write("".join(lines))
+    tmpname = tmp.name
+proc = subprocess.run(["sh", tmpname])
+os.unlink(tmpname)
+sys.exit(proc.returncode)
